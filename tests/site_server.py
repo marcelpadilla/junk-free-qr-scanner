@@ -2,7 +2,7 @@
 import os,re,gzip,time,threading,http.server,mimetypes,hashlib,base64
 REAL=os.environ.get('CDN')=='real' # GitHub's network ignores what follows the question mark (measured 26 December 2026)
 http.server.ThreadingHTTPServer.handle_error=lambda *a:None
-TYPES={'.wasm':'application/wasm','.webmanifest':'application/manifest+json','.js':'text/javascript','.svg':'image/svg+xml','.html':'text/html; charset=utf-8','.css':'text/css','.png':'image/png'}
+TYPES={'.webmanifest':'application/manifest+json','.js':'text/javascript','.svg':'image/svg+xml','.html':'text/html; charset=utf-8','.css':'text/css','.png':'image/png'}
 class Site:
     def __init__(s,folder,port=0):
         s.folder=folder; s.log=[]; s.fail=set(); s.rate=None; s.slow={}; s.edge={}; s.stale=False; s.alter={}; s.dead=False; site=s
@@ -47,5 +47,5 @@ class Site:
 def stamp(folder): # the list of files with checksums, as release.ps1 writes it
     p=os.path.join(folder,'sw.js'); t=open(p,encoding='utf8').read()
     if 'const FILES = {' not in t: return
-    row=lambda f:"  '%s': '%s'"%('./' if f=='index.html' else f,'sha256-'+base64.b64encode(hashlib.sha256(open(os.path.join(folder,f),'rb').read()).digest()).decode() if f.endswith(('.js','.css','.wasm','.svg','.png')) else '')
+    row=lambda f:"  '%s': '%s'"%('./' if f=='index.html' else f,'sha256-'+base64.b64encode(hashlib.sha256(open(os.path.join(folder,f),'rb').read()).digest()).decode() if f.endswith(('.js','.css','.svg','.png')) else '')
     t,n=re.subn(r'(?s)(const FILES = \{[^\n]*\n).*?(\n\};)',lambda m:m.group(1)+',\n'.join(row(f) for f in sorted(os.path.relpath(os.path.join(d,f),folder).replace(os.sep,'/') for d,_,names in os.walk(folder) for f in names) if f!='sw.js')+m.group(2),t); assert n==1; open(p,'w',encoding='utf8',newline='\n').write(t)

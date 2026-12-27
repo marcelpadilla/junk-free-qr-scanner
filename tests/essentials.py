@@ -57,7 +57,7 @@ pg.evaluate('hideResult()'); pg.click('#history'); fits('.bar h2,.bar .switch,#c
 LINE = "()=>{const a=install.getBoundingClientRect(),h=headline.getBoundingClientRect(),b=info.getBoundingClientRect();return h.height<30&&headline.scrollWidth<=headline.clientWidth&&a.right<=h.left&&h.right<=b.left&&Math.abs(a.top-b.top)<1&&a.width===b.width}"
 texts = pg.evaluate("async()=>{const t=await (await fetch('app/app.js')).text();return [HINT,...t.matchAll(/\\$\\('headline'\\)\\.textContent = (.*)/g)].flatMap(m=>typeof m==='string'?m:[...m[1].matchAll(/'([^']+)'/g)].map(x=>x[1]))}")
 cut = [t for t in texts if not pg.evaluate('t=>{headline.textContent=t;return (' + LINE + ')()}', t)]
-check('Top is always one line: install, headline, info', len(texts) == 4 and cut == [], str(texts) + str(cut)); pg.evaluate('headline.textContent=HINT')
+check('Top is always one line: install, headline, info', len(texts) == 3 and cut == [], str(texts) + str(cut)); pg.evaluate('headline.textContent=HINT')
 pg.click('#info'); pg.click('#get'); fits('#how'); again = 'Add to Home Screen' in txt(pg, 'how'); pg.click('#gotit'); pg.click('#back')
 pg.click('#install'); fits('#how'); check('Everything fits on a small phone', bad == [] and again and 'Add to Home Screen' in txt(pg, 'how'), str(bad)); c.close()
 

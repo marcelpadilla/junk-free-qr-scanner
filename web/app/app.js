@@ -191,7 +191,7 @@ document.addEventListener('pointerdown', e => { if (!e.target.closest('#menu, #c
 
 const canvas = document.createElement('canvas'), pen = canvas.getContext('2d', { willReadFrequently: true });
 const HINT = $('headline').textContent;
-let worker = null, ready = false, asked = 0, nextLook = 0, pauseUntil = 0, inverted = false;
+let worker = null, ready = false, asked = 0, nextLook = 0, pauseUntil = 0;
 
 function newWorker() {
   if (worker) worker.terminate();
@@ -208,7 +208,7 @@ function newWorker() {
 
 function readerMissing() { // the connection broke at the first visit
   worker.terminate();
-  $('headline').textContent = window.WebAssembly ? 'Cannot load. Offline?' : 'Browser too old';
+  $('headline').textContent = 'Cannot load. Offline?';
   setTimeout(newWorker, 5000);
 }
 newWorker();
@@ -229,8 +229,8 @@ setInterval(() => {
   let sample = 0;
   for (let i = 0; i < data.length; i += 9973) sample = (sample * 31 + data[i]) | 0;
   if (sample !== lastSample) { lastSample = sample; lastFrame = t; }
-  asked = t; inverted = !inverted; // white on black costs extra: every second look
-  worker.postMessage({ pixels, width, height, inverted }, [pixels]);
+  asked = t;
+  worker.postMessage({ pixels, width, height }, [pixels]);
 }, 50);
 
 // a code can contain anything: drop control characters and invisible marks that reverse text

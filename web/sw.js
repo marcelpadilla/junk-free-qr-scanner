@@ -1,6 +1,6 @@
 // Keeps the whole app on the device, so it opens offline. A new version is fetched in the background, as a whole or not at all,
 // and waits: the browser switches to it when the app is closed. Only "Update now" switches at once.
-const VERSION = '2026.12.27.4';
+const VERSION = '2026.12.27.5';
 const PREFIX = 'junk-free-qr-scanner ', NAME = PREFIX + VERSION, ANY = { ignoreSearch: true, ignoreVary: true };
 
 // For some minutes after a release the network can still send outdated files. The checksums make sure that old and new never mix.
@@ -10,10 +10,9 @@ const FILES = { // written by release.ps1
   'licenses.html': '',
   'privacy.html': '',
   'app/app.css': 'sha256-KSX0asMSsyj6pJ8SvRvv7mlpGbRmH+57erUgT5ptSOo=',
-  'app/app.js': 'sha256-Z++pAltPBhHouroDQyPmxLg2gwNHPEHEKBDNQ3wswKI=',
-  'app/worker.js': 'sha256-pawIfODtoZMT1RhgxcTBjWB3SUSsNawNz+Y+ksZZFRA=',
-  'app/zxing-3.1.9.js': 'sha256-RWonoQnPxgGWlfGd5jToqsnpKwuYR1cDbeRno8TzEFc=',
-  'app/zxing-3.1.9.wasm': 'sha256-mDVM1lPKRd2HVnPDSrSw6ZVnLz7adY1qt5oe2Ld4EfE=',
+  'app/app.js': 'sha256-XUC9DCBryBwp4Xf3EMOpR56EGua4BzV3NJ8rUdampfA=',
+  'app/qr-reader-1.js': 'sha256-CP/WFwKb/vxjRbL2NpGz6AZWeu6La2EF6onObLY7Q/k=',
+  'app/worker.js': 'sha256-Stey/Mv/nJjg7xv9lEvJkTIpvHscsuHrEwW9qxx4unY=',
   'images/coffee.svg': 'sha256-PdCBkkT1avAlxFVjoUb3OEgDG42iy7v3YgCH9fRHiGs=',
   'images/logo-192.png': 'sha256-ZcZD6VMl727cuJZN6E2cziaM3Ioa2wp91aOpgy4Duh4=',
   'images/logo-512.png': 'sha256-Pv40sDTEzymBNMNuoyGP+XC0nOHLepgOjZhwI1dCFgQ=',
@@ -24,7 +23,7 @@ const FILES = { // written by release.ps1
 async function store() {
   const cache = await caches.open(NAME);
   await Promise.all(Object.entries(FILES).map(async ([file, integrity]) => {
-    const reader = file.includes('zxing'), old = reader && await caches.match(file); // never changes under its name: take it from the old copy
+    const reader = file.includes('qr-reader'), old = reader && await caches.match(file); // never changes under its name: take it from the old copy
     return old ? cache.put(file, old) : cache.add(new Request(file, { integrity, cache: reader ? 'default' : 'no-store' }));
   }));
   const page = await (await cache.match('./', ANY)).text(); // no checksum: virus scanners may add something to it

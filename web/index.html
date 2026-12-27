@@ -16,14 +16,14 @@
   <meta name="theme-color" content="#000000">
   <meta name="apple-mobile-web-app-status-bar-style" content="black">
   <!-- the page may only talk to its own address -->
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; img-src 'self'; connect-src 'self'; worker-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'self'; worker-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'">
   <link rel="manifest" href="app.webmanifest">
   <link rel="icon" href="images/logo-192.png" type="image/png" sizes="192x192"> <!-- for browsers without SVG icons -->
   <link rel="icon" href="images/logo.svg" type="image/svg+xml" sizes="any">
   <link rel="apple-touch-icon" href="images/logo-phone.png">
   <!-- the version, also in sw.js; release.ps1 writes both -->
-  <link rel="stylesheet" href="app/app.css?v=2026.12.27.4">
-  <script src="app/app.js?v=2026.12.27.4" defer></script>
+  <link rel="stylesheet" href="app/app.css?v=2026.12.27.5">
+  <script src="app/app.js?v=2026.12.27.5" defer></script>
 </head>
 <body>
   <!-- Fluent UI System Icons, MIT licence, see licenses.html -->
@@ -106,7 +106,7 @@
       <h2>Junk-Free QR Scanner</h2>
       <p role="status"><span id="version"></span> <span id="state"></span></p>
       <button id="update" class="green" hidden>Update now</button>
-      <strong><span>No ads</span> · <span>Local data only</span> · <span>Less than 1 MB</span> · <span>100% free</span></strong>
+      <strong><span>No ads</span> · <span>Local data only</span> · <span>64 KB</span> · <span>100% free</span></strong>
       <p>A QR scanner without the BS.</p>
       <button id="get" hidden><svg class="icon" aria-hidden="true"><use href="#i-download"/></svg>Install web app for offline use</button>
       <a class="button" href="https://github.com/marcelpadilla/junk-free-qr-scanner" target="_blank" rel="noopener noreferrer"><svg class="icon" aria-hidden="true"><use href="#i-web"/></svg>Open source on GitHub</a>

@@ -27,10 +27,16 @@ Edit-Text 'index.html' '(?<=app\.(css|js)\?v=)[\d.]+' $version 2
 Edit-Text 'sw.js' "(?<=const VERSION = ')[\d.]+" $version 1
 
 $list = foreach ($file in Get-ChildItem $web -Recurse -File | Where-Object Name -ne 'sw.js') {
-    $sum = if ($file.Extension -in '.js', '.css', '.wasm', '.svg', '.png') { 'sha256-' + [Convert]::ToBase64String([Security.Cryptography.SHA256]::Create().ComputeHash([IO.File]::ReadAllBytes($file.FullName))) }
+    $sum = if ($file.Extension -in '.js', '.css', '.svg', '.png') { 'sha256-' + [Convert]::ToBase64String([Security.Cryptography.SHA256]::Create().ComputeHash([IO.File]::ReadAllBytes($file.FullName))) }
     "  '$($file.FullName.Substring($web.Length + 1).Replace('\', '/') -replace '^index\.html$', './')': '$sum'"
 }
 Edit-Text 'sw.js' '(?s)(?<=const FILES = \{[^\n]*\n).*?(?=\n\};)' ($list -join ",`n") 1
+
+# the app keeps a reader it already has: a changed one needs a new name
+foreach ($reader in Get-ChildItem "$web\app\qr-reader-*.js") {
+    $old = "$site\junk-free-qr-scanner\app\$($reader.Name)"
+    if ((Test-Path $old) -and (Get-FileHash $old).Hash -ne (Get-FileHash $reader).Hash) { throw "$($reader.Name) changed: give it a new number" }
+}
 
 # thumbnails belongs to the card on the home page and exists only in the website folder: never touched
 robocopy $web "$site\junk-free-qr-scanner" /MIR /XD thumbnails /NJH /NJS /NDL /NP
