@@ -1,5 +1,5 @@
 // Finds QR codes, away from the picture and the confetti so both stay smooth.
-importScripts('qr-reader-1.js');
+importScripts('qr-reader-2.js');
 postMessage({ ready: true });
 onmessage = ({ data }) => {
   let text = null;

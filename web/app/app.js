@@ -201,6 +201,7 @@ function newWorker() {
   worker.onmessage = ({ data }) => {
     if (data.ready === false) return readerMissing();
     if (data.ready) { ready = true; $('headline').textContent = HINT; return keep(); }
+    nextLook = Math.max(nextLook, 2 * now() - asked); // slow devices: rest as long as the look took
     asked = 0;
     if (!resting() && now() >= pauseUntil) decoded(clean(data.text));
   };
@@ -220,7 +221,7 @@ setInterval(() => {
   if (resting()) { lastFrame = t; return; }
   if (pictures !== lastPicture) { lastPicture = pictures; lastFrame = t; }
   if (!ready || asked || t < nextLook || t < pauseUntil) return;
-  nextLook = t + (found === null ? 150 : 300); // 7 looks a second, 3 once something was found
+  nextLook = t + (found === null ? 100 : 300); // 10 looks a second, 3 once something was found
   const scale = Math.min(1, 1280 / Math.max(video.videoWidth, video.videoHeight));
   const width = Math.round(video.videoWidth * scale), height = Math.round(video.videoHeight * scale);
   if (canvas.width !== width || canvas.height !== height) { canvas.width = width; canvas.height = height; }

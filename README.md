@@ -4,7 +4,7 @@
 
 A QR scanner without the BS.
 
-**No ads · Local data only · 64 KB · 100% free**
+**No ads · Local data only · 51 KB · 100% free**
 
 **[Open the app](https://marcelpadilla.com/junk-free-qr-scanner/)** on a phone or computer. It can be installed and works offline.
 

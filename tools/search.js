@@ -5,9 +5,10 @@ import { edgesOf, finderTriples, findFinders, locate } from './locate.js';
 import { agreementRead, formatAgrees, keep, secondLook } from './refine.js';
 import { readSymbol, readVersion } from './symbol.js';
 
-const grey = ({ data, width, height }, part = 1) => { // part 2: the middle, half as wide and high
-    const w = Math.floor(width / part), h = Math.floor(height / part), x = (width - w) >> 1, y = (height - h) >> 1;
-    return toLuminance(data.subarray((y * width + x) * 4), w, h, 4, width);
+const grey = ({ data, width, height }) => toLuminance(data, width, height, 4);
+const quarter = ({ data, width, height }, i, j) => { // a window half as wide and high, i and j: 0, 1 or 2 steps from the left and top
+    const x = (width * i) >> 2, y = (height * j) >> 2;
+    return toLuminance(data.subarray((y * width + x) * 4), width >> 1, height >> 1, 4, width);
 };
 const sharpen = ({ data: s, width, height }, r, k) => { // r: how wide the blur is, k: strength in 256ths
     const d = new Uint8ClampedArray(s), R = r * width, m = 256 + 4 * k;
@@ -76,13 +77,16 @@ function pass(plane, strict) {
     return undefined;
 }
 
-// The middle of the picture is where people aim: it is also tried sharpened, which helps with blurred and tiny codes.
+// A code can be anywhere, near or far. Sharpening helps with blurred codes, doubling a window with tiny ones: each time another window.
+const WINDOWS = [[1, 1], [0, 0], [2, 2], [2, 0], [0, 2], [1, 0], [1, 2], [0, 1], [2, 1]];
+let turn = 0, window = 0;
+const closer = image => pass(twice(sharpen(quarter(image, ...WINDOWS[window++ % 9]), 1, 128)), false);
 const STEPS = [
     image => pass(grey(image), false),
-    image => pass(sharpen(grey(image, 2), 3, 154), false),
-    image => pass(twice(sharpen(grey(image, 2), 1, 128)), false),
-    image => pass(invertLuminance(grey(image, 2)), true), // white on black
-    image => { const half = shrink(grey(image), 2); return pass(half, true) || pass(invertLuminance(half), true); }
+    closer,
+    image => pass(sharpen(grey(image), 3, 154), false),
+    image => pass(invertLuminance(grey(image)), true), // white on black
+    closer,
+    image => pass(shrink(grey(image), 2), true)
 ];
-let turn = 0;
 export const readQR = image => STEPS[turn++ % STEPS.length](image);

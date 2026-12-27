@@ -1,32 +1,37 @@
-# Writes web/app/qr-reader-<n>.js: the needed parts of @forgesworn/qr 0.3.22 and search.js, as one file.
-# Usage:  npm pack @forgesworn/qr@0.3.22, unpack it, then:  python build_reader.py <unpacked>/package/dist
-# The app keeps a reader it already has, so a changed reader needs a new number (NAME here, sw.js, worker.js).
+# Writes web/app/qr-reader-<n>.js: search.js and the parts of @forgesworn/qr 0.3.22 it needs, compressed into one file.
+# Needs the unpacked npm packages @forgesworn/qr@0.3.22 and terser@5.51.4, and Playwright with Chrome to run terser.
+# Usage:  python build_reader.py <qr>/package/dist <terser>/package/dist/bundle.min.js
+# The app keeps a reader it already has, so a changed reader needs a new number: here, in worker.js, sw.js and the tests.
 import sys, os, re
-NAME = 'qr-reader-1.js'
+from playwright.sync_api import sync_playwright
+NAME = 'qr-reader-2.js'
 here = os.path.dirname(os.path.abspath(__file__))
-package = sys.argv[1]
-done, parts = [], []
+package, terser = sys.argv[1:3]
+read = lambda path: open(path, encoding='utf8').read()
+done, parts, seen = [], [], set()
 
-def add(file):
+def add(file): # what a file imports comes before it
     if file in done:
         return
-    path = os.path.join(here if file == 'search.js' else package, file)
-    text = open(path, encoding='utf8').read()
-    text = re.sub(r'/\*\*[\s\S]*?\*/', '', re.sub(r'(?m)^\s*//.*\n', '', text))
-    head = ''
-    for names, other in re.findall(r"import \{([^}]*)\} from '\./([\w-]+)\.js';", text):
-        add(other + '.js')
-        head += 'const {%s} = M.%s;\n' % (names.replace(' as ', ':'), other)
-    text = re.sub(r"(?m)^(import|export) \{[^}]*\} from .*$", '', text)
-    exports = []
-    text = re.sub(r'(?m)^export \{([^}]*)\};', lambda m: exports.extend(x.strip() for x in m[1].split(',') if x.strip()) or '', text)
-    exports += re.findall(r'(?m)^export (?:async )?(?:function\*?|const|let|class) (\w+)', text)
-    text = re.sub(r'\n\s*', '\n', re.sub(r'(?m)^export ', '', text)).strip()
     done.append(file)
-    parts.append('M.%s = (() => {\n%s%s\nreturn { %s };\n})();' % (file[:-3], head, text, ', '.join(exports)))
+    text = read(os.path.join(here if file == 'search.js' else package, file))
+    for names, other in re.findall(r"(?m)^import \{([^}]*)\} from '\./([\w-]+)\.js';", text):
+        assert ' as ' not in names
+        add(other + '.js')
+    text = re.sub(r"(?m)^(import|export) \{[^}]*\}.*$", '', text)
+    text = re.sub(r'(?m)^export ', '', text)
+    assert not re.search(r'(?m)^(import|export)\b', text), file
+    for name in re.findall(r'(?m)^(?:async )?(?:function\*?|const|let|class) (\w+)', text): # all files share one scope
+        assert name not in seen, name
+        seen.add(name)
+    parts.append(text)
 
 add('search.js')
+code = 'self.readQR = (() => { "use strict";\n' + '\n'.join(parts) + '\nreturn readQR; })();'
+with sync_playwright() as p:
+    page = p.chromium.launch(channel='chrome').new_page()
+    page.add_script_tag(content='self.sourceMap = {};' + read(terser))
+    small = page.evaluate('code => Terser.minify(code, { ecma: 2020, compress: { passes: 3 }, format: { comments: false } }).then(r => r.code)', code)
 with open(os.path.join(here, '../web/app', NAME), 'w', encoding='utf8', newline='\n') as out:
-    out.write('// Made by tools/build_reader.py from @forgesworn/qr 0.3.22 (MIT) and tools/search.js. Do not edit.\n')
-    out.write('self.readQR = (() => { "use strict"; const M = {};\n' + '\n'.join(parts) + '\nreturn M.search.readQR; })();\n')
+    out.write('// @forgesworn/qr 0.3.22 (MIT) with tools/search.js, compressed by tools/build_reader.py\n' + small + '\n')
 print(NAME, 'written from', len(done), 'files')

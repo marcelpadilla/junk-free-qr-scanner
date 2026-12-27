@@ -1,6 +1,6 @@
 // Keeps the whole app on the device, so it opens offline. A new version is fetched in the background, as a whole or not at all,
 // and waits: the browser switches to it when the app is closed. Only "Update now" switches at once.
-const VERSION = '2026.12.27.5';
+const VERSION = '2026.12.27.6';
 const PREFIX = 'junk-free-qr-scanner ', NAME = PREFIX + VERSION, ANY = { ignoreSearch: true, ignoreVary: true };
 
 // For some minutes after a release the network can still send outdated files. The checksums make sure that old and new never mix.
@@ -10,9 +10,9 @@ const FILES = { // written by release.ps1
   'licenses.html': '',
   'privacy.html': '',
   'app/app.css': 'sha256-KSX0asMSsyj6pJ8SvRvv7mlpGbRmH+57erUgT5ptSOo=',
-  'app/app.js': 'sha256-XUC9DCBryBwp4Xf3EMOpR56EGua4BzV3NJ8rUdampfA=',
-  'app/qr-reader-1.js': 'sha256-CP/WFwKb/vxjRbL2NpGz6AZWeu6La2EF6onObLY7Q/k=',
-  'app/worker.js': 'sha256-Stey/Mv/nJjg7xv9lEvJkTIpvHscsuHrEwW9qxx4unY=',
+  'app/app.js': 'sha256-CLB0nI8wmQ7tkFC5K1Kea9sYzM65qaHKCWBzIwOZJAQ=',
+  'app/qr-reader-2.js': 'sha256-Wv+FTuueUDTfeX/bVbDEFGsD97qjL9dSVIwrgaRXVMg=',
+  'app/worker.js': 'sha256-CEc89s9iHoJhmeAIl5Ufdv000czoJaOMOOlQPlcrHy8=',
   'images/coffee.svg': 'sha256-PdCBkkT1avAlxFVjoUb3OEgDG42iy7v3YgCH9fRHiGs=',
   'images/logo-192.png': 'sha256-ZcZD6VMl727cuJZN6E2cziaM3Ioa2wp91aOpgy4Duh4=',
   'images/logo-512.png': 'sha256-Pv40sDTEzymBNMNuoyGP+XC0nOHLepgOjZhwI1dCFgQ=',
