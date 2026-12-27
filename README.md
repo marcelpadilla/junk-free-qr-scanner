@@ -1,0 +1,1 @@
+# junk-free-qr-scanner
