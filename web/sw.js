@@ -1,6 +1,6 @@
 // Keeps the whole app on the device, so it opens offline. A new version is fetched in the background, as a whole or not at all,
 // and waits: the browser switches to it when the app is closed. Only "Update now" switches at once.
-const VERSION = '2026.12.27.2';
+const VERSION = '2026.12.27.4';
 const PREFIX = 'junk-free-qr-scanner ', NAME = PREFIX + VERSION, ANY = { ignoreSearch: true, ignoreVary: true };
 
 // For some minutes after a release the network can still send outdated files. The checksums make sure that old and new never mix.
@@ -9,8 +9,8 @@ const FILES = { // written by release.ps1
   './': '',
   'licenses.html': '',
   'privacy.html': '',
-  'app/app.css': 'sha256-5DVEuXtDd86oMp1WJeCpwpdoc0ZqMxn/1WMlXXXdtbE=',
-  'app/app.js': 'sha256-xSAWmWEA4XQPUx7XA9U77s5Q8cX2m71lkeTvaCcwsm8=',
+  'app/app.css': 'sha256-KSX0asMSsyj6pJ8SvRvv7mlpGbRmH+57erUgT5ptSOo=',
+  'app/app.js': 'sha256-Z++pAltPBhHouroDQyPmxLg2gwNHPEHEKBDNQ3wswKI=',
   'app/worker.js': 'sha256-pawIfODtoZMT1RhgxcTBjWB3SUSsNawNz+Y+ksZZFRA=',
   'app/zxing-3.1.9.js': 'sha256-RWonoQnPxgGWlfGd5jToqsnpKwuYR1cDbeRno8TzEFc=',
   'app/zxing-3.1.9.wasm': 'sha256-mDVM1lPKRd2HVnPDSrSw6ZVnLz7adY1qt5oe2Ld4EfE=',

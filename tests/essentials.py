@@ -53,10 +53,14 @@ c, pg = ctx(init=STUB + NOASK, viewport={'width': 320, 'height': 568}, **PHONE);
 fits = lambda s: bad.extend(pg.evaluate(MISFITS, s))
 pg.evaluate("showResult('https://example.com/menu/table-12')"); pg.wait_for_timeout(350); fits('#auto,#noauto,#history,#flip,#choose,#info,#install,header h1,#card'); fits('#copy,#open'); shot(pg, 'phone')
 pg.evaluate('hideResult()'); pg.click('#history'); fits('.bar h2,.bar .switch,#clear,#history'); fits('#rows .acts > *,#rows time'); pg.click('#info'); bad += ['info page too wide'] * pg.evaluate('about.scrollWidth>innerWidth'); shot(pg, 'phone-info'); pg.click('#back')
-pg.click('#install'); fits('#how'); check('Everything fits on a small phone', bad == [] and 'Add to Home Screen' in txt(pg, 'how'), str(bad)); c.close()
+# whatever the headline says: one line, nothing cut off, between the two round buttons
+LINE = "()=>{const a=install.getBoundingClientRect(),h=headline.getBoundingClientRect(),b=info.getBoundingClientRect();return h.height<30&&headline.scrollWidth<=headline.clientWidth&&a.right<=h.left&&h.right<=b.left&&Math.abs(a.top-b.top)<1&&a.width===b.width}"
+texts = pg.evaluate("async()=>{const t=await (await fetch('app/app.js')).text();return [HINT,...t.matchAll(/\\$\\('headline'\\)\\.textContent = (.*)/g)].flatMap(m=>typeof m==='string'?m:[...m[1].matchAll(/'([^']+)'/g)].map(x=>x[1]))}")
+cut = [t for t in texts if not pg.evaluate('t=>{headline.textContent=t;return (' + LINE + ')()}', t)]
+check('Top is always one line: install, headline, info', len(texts) == 4 and cut == [], str(texts) + str(cut)); pg.evaluate('headline.textContent=HINT')
+pg.click('#info'); pg.click('#get'); fits('#how'); again = 'Add to Home Screen' in txt(pg, 'how'); pg.click('#gotit'); pg.click('#back')
+pg.click('#install'); fits('#how'); check('Everything fits on a small phone', bad == [] and again and 'Add to Home Screen' in txt(pg, 'how'), str(bad)); c.close()
 
 c, pg = ctx(init=STUB + ALONE + NOASK + LOCK, viewport={'width': 390, 'height': 760}, **PHONE); pg.goto(url); wait(pg, RUN)
-pg.evaluate('window.__lock=1;restart(true)'); check('Blocked camera is explained', wait(pg, "!document.getElementById('retry').hidden") >= 0 and 'swiping it away' in txt(pg, 'detail'), txt(pg, 'detail'))
-pg.evaluate("window.__lock=0;remember('x')"); pg.click('#info'); pg.click('#uninstall'); pg.click('#leave')
-check('Uninstall deletes everything and tells the last step', waita(pg, "caches.keys().then(async k=>!k.length&&!localStorage.length&&stream===null&&!await navigator.serviceWorker.getRegistration())") >= 0 and 'hold the icon' in txt(pg, 'laststep'), txt(pg, 'closed')); shot(pg, 'uninstalled'); c.close()
+pg.evaluate('window.__lock=1;restart(true)'); check('Blocked camera is explained', wait(pg, "!document.getElementById('retry').hidden") >= 0 and 'swiping it away' in txt(pg, 'detail'), txt(pg, 'detail')); c.close()
 done()

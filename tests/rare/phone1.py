@@ -12,8 +12,6 @@ for n,w,h in SIZES:
         pg.click('#info'); wait(pg,"document.getElementById('state').innerText=='· Latest'"); pg.evaluate("tellVersion('· Update available',true)"); b=pg.evaluate("document.getElementById('about').scrollWidth>innerWidth"); check(t+' info fits',not b); 
         if not inst: shot(pg,n+'-info')
         pg.click('#back'); wait(pg,RUN)
-        if inst and n!='pc' and touch: pg.click('#info'); pg.click('#uninstall'); pg.click('#leave'); wait(pg,"!document.getElementById('closed').hidden"); shot(pg,n+'-closed'); check(t+' last page after uninstalling fits',over('#closed strong,#closed p')==[])
-        else:
-            if not inst: pg.click('#install'); pg.wait_for_timeout(150); check(t+' install window fits',over('#how')==[]); shot(pg,n+'-how')
+        if not inst: pg.click('#install'); pg.wait_for_timeout(150); check(t+' install window fits',over('#how')==[]); shot(pg,n+'-how')
         c.close()
 done()

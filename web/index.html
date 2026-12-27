@@ -22,8 +22,8 @@
   <link rel="icon" href="images/logo.svg" type="image/svg+xml" sizes="any">
   <link rel="apple-touch-icon" href="images/logo-phone.png">
   <!-- the version, also in sw.js; release.ps1 writes both -->
-  <link rel="stylesheet" href="app/app.css?v=2026.12.27.2">
-  <script src="app/app.js?v=2026.12.27.2" defer></script>
+  <link rel="stylesheet" href="app/app.css?v=2026.12.27.4">
+  <script src="app/app.js?v=2026.12.27.4" defer></script>
 </head>
 <body>
   <!-- Fluent UI System Icons, MIT licence, see licenses.html -->
@@ -44,9 +44,9 @@
 
   <main id="main">
     <header>
-      <button id="install" class="plain" hidden><svg class="icon" aria-hidden="true"><use href="#i-download"/></svg>Install for offline use</button>
-      <h1 id="headline" aria-live="polite">Show your QR code to the camera!</h1>
-      <button id="info" class="round" aria-label="About this app"><svg class="icon" aria-hidden="true"><use href="#i-info"/></svg></button>
+      <button id="install" class="round" title="Install web app for offline use" aria-label="Install web app for offline use" hidden><svg class="icon" aria-hidden="true"><use href="#i-download"/></svg></button>
+      <h1 id="headline" aria-live="polite">Show your QR code!</h1>
+      <button id="info" class="round" title="About this app" aria-label="About this app"><svg class="icon" aria-hidden="true"><use href="#i-info"/></svg></button>
     </header>
 
     <div id="picture">
@@ -91,7 +91,7 @@
 
     <footer>
       <label class="switch" id="auto"><input id="autocopy" type="checkbox" role="switch"><i></i><svg class="icon" aria-hidden="true"><use href="#i-clipboard"/></svg><span>To clipboard</span></label>
-      <button id="noauto" class="plain" hidden><svg class="icon" aria-hidden="true"><use href="#i-clipboard"/></svg><span>Copy by hand</span></button>
+      <button id="noauto" hidden><svg class="icon" aria-hidden="true"><use href="#i-clipboard"/></svg><span>Copy by hand</span></button>
       <button id="history" aria-expanded="false"><svg class="icon" aria-hidden="true"><use href="#i-history"/></svg><span>History</span></button>
       <div id="cameras" class="none">
         <button id="flip"><svg class="icon" aria-hidden="true"><use href="#i-camera"/></svg><span>Switch camera</span></button><button id="choose" aria-label="Choose camera"><svg class="line" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10 12 15 17 10"/></svg></button>
@@ -108,18 +108,13 @@
       <button id="update" class="green" hidden>Update now</button>
       <strong><span>No ads</span> · <span>Local data only</span> · <span>Less than 1 MB</span> · <span>100% free</span></strong>
       <p>A QR scanner without the BS.</p>
+      <button id="get" hidden><svg class="icon" aria-hidden="true"><use href="#i-download"/></svg>Install web app for offline use</button>
       <a class="button" href="https://github.com/marcelpadilla/junk-free-qr-scanner" target="_blank" rel="noopener noreferrer"><svg class="icon" aria-hidden="true"><use href="#i-web"/></svg>Open source on GitHub</a>
       <strong>Feel grateful and want to support?</strong>
       <a class="button" href="https://ko-fi.com/marcelpadilla" target="_blank" rel="noopener noreferrer"><svg class="icon" aria-hidden="true"><use href="#i-coffee"/></svg>Buy me a coffee</a>
       <img id="coffeecode" src="images/coffee.svg" alt="QR code of the coffee link" width="144" height="144">
       <p><a href="privacy.html" target="_blank">Privacy</a> &nbsp;·&nbsp; <a href="licenses.html" target="_blank">Licences</a></p>
-      <button id="uninstall" class="red" hidden><svg class="icon" aria-hidden="true"><use href="#i-delete"/></svg>Uninstall</button>
     </div>
-  </section>
-
-  <section id="closed" hidden>
-    <strong>One last step</strong>
-    <p id="laststep"></p>
   </section>
 
   <dialog id="confirm">
@@ -127,13 +122,8 @@
     <p>This cannot be undone.</p>
     <div class="pair"><button id="keep" autofocus>Cancel</button><button id="delete" class="red">Delete</button></div>
   </dialog>
-  <dialog id="remove">
-    <strong>Uninstall this app?</strong>
-    <p>This deletes your history and settings. The last step is yours, because browsers do not let an app remove itself.</p>
-    <div class="pair"><button id="stay" autofocus>Cancel</button><button id="leave" class="red">Uninstall</button></div>
-  </dialog>
   <dialog id="how">
-    <strong>Install for offline use</strong>
+    <strong>Install web app for offline use</strong>
     <p id="howtext"></p>
     <ol id="steps"></ol>
     <div class="pair"><button id="gotit">Close</button><button id="go" class="green"></button></div>

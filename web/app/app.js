@@ -23,7 +23,7 @@ const REAR = { facingMode: { exact: 'environment' } };
 let stream = null, cameras = [], tries = [], denied = false, starting = 0, lastFrame = 0, latest = 0, queue = Promise.resolve();
 
 // out of sight (minimised, covered by other windows, another tab, closed) the camera is off
-const away = () => document.hidden || !$('closed').hidden;
+const away = () => document.hidden;
 // under the history and the info page it runs on, so closing them is instant, but nothing is looked for
 const resting = () => away() || !$('past').hidden || !$('about').hidden;
 let waking = false;
@@ -34,7 +34,7 @@ function restart(anew = false) {
   queue = queue.then(async () => {
     if (turn !== latest) return;
     if (away()) {
-      if (APPLE && stream && $('closed').hidden) stream.getTracks().forEach(t => t.enabled = false); else { stop(); waking = true; sayStart(); }
+      if (APPLE && stream) stream.getTracks().forEach(t => t.enabled = false); else { stop(); waking = true; sayStart(); }
       return;
     }
     if (APPLE && !anew && stream && stream.active) { // iPhones may ask for permission again after a stop, so there the camera only pauses
@@ -208,7 +208,7 @@ function newWorker() {
 
 function readerMissing() { // the connection broke at the first visit
   worker.terminate();
-  $('headline').textContent = window.WebAssembly ? 'Cannot load the scanner. Are you online?' : 'This browser cannot read QR codes';
+  $('headline').textContent = window.WebAssembly ? 'Cannot load. Offline?' : 'Browser too old';
   setTimeout(newWorker, 5000);
 }
 newWorker();
@@ -375,18 +375,19 @@ $('history').onclick = () => toggle('past', $('past').hidden);
 $('clear').onclick = () => $('confirm').showModal();
 $('keep').onclick = () => $('confirm').close();
 $('delete').onclick = () => { save('history', []); $('confirm').close(); showHistory(); };
-$('confirm').onclick = $('explain').onclick = $('how').onclick = $('remove').onclick = e => { if (e.target === e.currentTarget && e.detail) { const r = e.target.getBoundingClientRect(); if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) e.target.close(); } }; // a press beside it cancels
+$('confirm').onclick = $('explain').onclick = $('how').onclick = e => { if (e.target === e.currentTarget && e.detail) { const r = e.target.getBoundingClientRect(); if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) e.target.close(); } }; // a press beside it cancels
 $('info').onclick = () => toggle('about', true);
 $('back').onclick = () => { show('past', false); toggle('about', false); };
 $('retry').onclick = () => location.reload(); // only a new page may ask again everywhere
 $('version').textContent = 'Version ' + VERSION;
 
-// ---- installing and uninstalling ----
+// ---- installing ----
 
 let offer = null; // the question of the browser itself, where it has one
-show('install', !installed);
+const showInstall = on => { show('install', on); show('get', on); };
+showInstall(!installed);
 addEventListener('beforeinstallprompt', e => { e.preventDefault(); offer = e; if ($('how').open) explainInstall(); });
-addEventListener('appinstalled', () => { show('install', false); $('how').close(); });
+addEventListener('appinstalled', () => { showInstall(false); $('how').close(); });
 
 // what to press, from the help page of each browser; one that cannot install is answered with the name of one that can
 function installSteps() {
@@ -413,32 +414,14 @@ function explainInstall() {
   $('go').textContent = offer ? 'Install' : 'Copy address';
 }
 
-$('install').onclick = () => { explainInstall(); $('how').showModal(); };
+$('install').onclick = $('get').onclick = () => { explainInstall(); $('how').showModal(); };
 $('gotit').onclick = () => $('how').close();
 $('go').onclick = async () => {
   if (!offer) { $('go').textContent = await copyText(location.origin + location.pathname) ? 'Copied' : 'Copy again'; return; }
   const question = offer;
   offer = null; $('how').close();
   question.prompt(); // can be used once
-  if ((await question.userChoice).outcome === 'accepted') show('install', false);
-};
-
-// no browser lets an app remove itself: delete everything it stored and tell the last step
-show('uninstall', installed);
-$('uninstall').onclick = () => $('remove').showModal();
-$('stay').onclick = () => $('remove').close();
-$('leave').onclick = async () => {
-  $('remove').close();
-  $('laststep').textContent = 'Your history and settings are deleted. ' + (PHONE ? 'Touch and hold the icon of this app, then remove it.'
-    : /Edg\//.test(agent) ? 'Now open edge://apps in Edge, press "Details", then "Uninstall".'
-      : /Chrome/.test(agent) ? 'Now press \u22ee at the top of this window, then "Uninstall".'
-        : /Macintosh/.test(agent) ? 'Now open the "Applications" folder in your home folder and drag this app to the Trash.' : 'Now remove this app from your list of apps.');
-  show('closed', true); restart(); // the camera goes off
-  try {
-    Object.keys(localStorage).filter(name => name.startsWith('junk-free-qr-scanner.')).forEach(name => localStorage.removeItem(name));
-    for (const name of await caches.keys()) if (name.startsWith('junk-free-qr-scanner ')) await caches.delete(name);
-    if (app) await app.unregister();
-  } catch { }
+  if ((await question.userChoice).outcome === 'accepted') showInstall(false);
 };
 
 // ---- new versions: the browser fetches them in the background and switches when the app is closed ----
