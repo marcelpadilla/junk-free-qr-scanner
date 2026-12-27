@@ -1,0 +1,12 @@
+{
+  "id": "/junk-free-qr-scanner/", "start_url": "./", "scope": "./",
+  "name": "Junk-Free QR Scanner", "short_name": "Junk-Free QR", "lang": "en",
+  "description": "A QR scanner without the BS.",
+  "display": "standalone", "background_color": "#000000", "theme_color": "#000000", "categories": ["utilities"],
+  "launch_handler": { "client_mode": "focus-existing" },
+  "icons": [
+    { "src": "images/logo-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "images/logo-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "images/logo-phone.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

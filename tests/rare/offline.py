@@ -1,0 +1,15 @@
+from bench import *
+c,pg=ctx(args=CODES,profile='o'); pg.goto(url); check('stored on the device',wait(pg,"navigator.serviceWorker.controller&&app&&app.active")>=0)
+e=c.new_cdp_session(pg).send('Page.getInstallabilityErrors')['installabilityErrors']; e=[x for x in e if x['errorId']!='in-incognito']; check('accepted as installable',e==[],str(e))
+i=c.new_cdp_session(pg).send('Page.getAppManifest'); check('manifest without errors',i.get('errors')==[],str(i.get('errors'))); print('     app id',c.new_cdp_session(pg).send('Page.getAppId'))
+names=pg.evaluate("(async()=>{const n=(await caches.keys());return [n,(await (await caches.open(n[0])).keys()).map(r=>r.url.split('/junk-free-qr-scanner/')[1])]})()"); check('14 files stored',len(names[1])==14,str(names))
+if not LIVE:
+    site.down()
+else: c.set_offline(True)
+pg.reload(); check('opens offline',wait(pg,"VERSION&&"+RUN)>=0); check('scans offline',wait(pg,FOUND,16000)>=0)
+for q in('?utm_source=x','#top'): pg.goto('about:blank'); pg.goto(url+q); check('opens offline with '+q,wait(pg,RUN)>=0)
+for f in('privacy.html','licenses.html'): pg.goto(url+f); check(f+' offline',pg.title().startswith('Junk-Free QR Scanner: ') and pg.locator('a',has_text='Back to the scanner').count()==1)
+pg.locator('a',has_text='Back to the scanner').click(); check('  and back',wait(pg,RUN)>=0)
+c.close()
+if not LIVE: c,pg=ctx(args=CODES,profile='o'); pg.goto(url); check('offline after a restart of the browser',wait(pg,RUN)>=0 and wait(pg,FOUND,16000)>=0); check('no errors',[x for x in pg.errs if 'ERR_' not in x and 'fetch' not in x]==[],str(pg.errs)); c.close()
+done()
