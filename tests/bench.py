@@ -13,7 +13,7 @@ def check(n,ok,extra=''):
     global fails; fails+=not ok; print(('PASS ' if ok else 'FAIL ')+n+('\t'+extra if extra else ''),flush=True)
 CAM=['--use-fake-ui-for-media-stream','--use-fake-device-for-media-stream=device-count=2']; CODES=CAM+['--codes'] # the drawn camera shows a QR code
 STUB="window.__c=[]; if(window.Clipboard)Clipboard.prototype.writeText=async t=>{window.__c.push(t)};"
-ALONE="{const m=window.matchMedia;window.matchMedia=q=>q.includes('standalone')?{matches:true}:m.call(window,q)};window.close=()=>{window.__closed=1};"
+ALONE="{const m=window.matchMedia;window.matchMedia=q=>q.includes('standalone')?{matches:true}:m.call(window,q)};"
 NOASK="addEventListener('beforeinstallprompt',e=>e.stopImmediatePropagation(),true);"
 UA={'iphone':'Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.2 Mobile/15E148 Safari/604.1',
  'iphone chrome':'Mozilla/5.0 (iPhone; CPU iPhone OS 26_2 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) CriOS/150.0.7000.50 Mobile/15E148 Safari/604.1',

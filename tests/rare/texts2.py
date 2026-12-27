@@ -3,7 +3,7 @@ want={'iphone':['Add to Home Screen','online'],'iphone chrome':['next to the add
 half=list(want)[::2] if mode=='texts1' else list(want)[1::2]
 for k in half:
     phone='iphone' in k or 'android' in k
-    c,pg=ctx(init=STUB+NOASK,user_agent=UA[k],viewport={'width':390,'height':760} if phone else {'width':900,'height':680}); pg.goto(url); wait(pg,RUN); b=pg.evaluate("[install.getBoundingClientRect().left<30,info.getBoundingClientRect().right>innerWidth-30]"); ok=b==[True,True] and not vis(pg,'quit') and txt(pg,'install').strip()=='Install for offline use'
+    c,pg=ctx(init=STUB+NOASK,user_agent=UA[k],viewport={'width':390,'height':760} if phone else {'width':900,'height':680}); pg.goto(url); wait(pg,RUN); b=pg.evaluate("[install.getBoundingClientRect().left<30,info.getBoundingClientRect().right>innerWidth-30]"); ok=b==[True,True] and txt(pg,'install').strip()=='Install for offline use'
     pg.click('#install'); s=txt(pg,'how').replace('\n',' | '); check(k,ok and all(w in s for w in want[k]),s); shot(pg,'how-'+k.replace(' ','-'))
     if 'Copy address' in want[k]: pg.click('#go'); pg.wait_for_timeout(100); check('  address copied',pg.evaluate('__c')==[site.url] and txt(pg,'go')=='Copied',str(pg.evaluate('__c')))
     pg.click('#gotit'); check('  closes',not pg.evaluate("how.open")); e=[x for x in pg.errs]; 

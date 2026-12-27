@@ -22,8 +22,8 @@
   <link rel="icon" href="images/logo.svg" type="image/svg+xml" sizes="any">
   <link rel="apple-touch-icon" href="images/logo-phone.png">
   <!-- the version, also in sw.js; release.ps1 writes both -->
-  <link rel="stylesheet" href="app/app.css?v=2026.12.27">
-  <script src="app/app.js?v=2026.12.27" defer></script>
+  <link rel="stylesheet" href="app/app.css?v=2026.12.27.2">
+  <script src="app/app.js?v=2026.12.27.2" defer></script>
 </head>
 <body>
   <!-- Fluent UI System Icons, MIT licence, see licenses.html -->
@@ -46,7 +46,6 @@
     <header>
       <button id="install" class="plain" hidden><svg class="icon" aria-hidden="true"><use href="#i-download"/></svg>Install for offline use</button>
       <h1 id="headline" aria-live="polite">Show your QR code to the camera!</h1>
-      <button id="quit" class="round red" aria-label="Close app" hidden><svg class="line" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6 18 18M18 6 6 18"/></svg></button>
       <button id="info" class="round" aria-label="About this app"><svg class="icon" aria-hidden="true"><use href="#i-info"/></svg></button>
     </header>
 
@@ -119,9 +118,8 @@
   </section>
 
   <section id="closed" hidden>
-    <strong id="farewell">The camera is off</strong>
-    <p id="laststep">Your phone does not let an app close itself. To leave, swipe up from the bottom or press the Home button.</p>
-    <button id="reopen">Back to camera</button>
+    <strong>One last step</strong>
+    <p id="laststep"></p>
   </section>
 
   <dialog id="confirm">

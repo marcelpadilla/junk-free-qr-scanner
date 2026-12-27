@@ -56,8 +56,7 @@ pg.evaluate('hideResult()'); pg.click('#history'); fits('.bar h2,.bar .switch,#c
 pg.click('#install'); fits('#how'); check('Everything fits on a small phone', bad == [] and 'Add to Home Screen' in txt(pg, 'how'), str(bad)); c.close()
 
 c, pg = ctx(init=STUB + ALONE + NOASK + LOCK, viewport={'width': 390, 'height': 760}, **PHONE); pg.goto(url); wait(pg, RUN)
-pg.click('#quit'); check('Red cross turns the camera off', wait(pg, "!document.getElementById('closed').hidden&&stream===null") >= 0); pg.click('#reopen'); wait(pg, 'stream&&' + RUN)
 pg.evaluate('window.__lock=1;restart(true)'); check('Blocked camera is explained', wait(pg, "!document.getElementById('retry').hidden") >= 0 and 'swiping it away' in txt(pg, 'detail'), txt(pg, 'detail'))
 pg.evaluate("window.__lock=0;remember('x')"); pg.click('#info'); pg.click('#uninstall'); pg.click('#leave')
-check('Uninstall deletes everything and tells the last step', waita(pg, "caches.keys().then(async k=>!k.length&&!localStorage.length&&stream===null&&!await navigator.serviceWorker.getRegistration())") >= 0 and 'hold the icon' in txt(pg, 'laststep') and not vis(pg, 'reopen'), txt(pg, 'closed')); shot(pg, 'uninstalled'); c.close()
+check('Uninstall deletes everything and tells the last step', waita(pg, "caches.keys().then(async k=>!k.length&&!localStorage.length&&stream===null&&!await navigator.serviceWorker.getRegistration())") >= 0 and 'hold the icon' in txt(pg, 'laststep'), txt(pg, 'closed')); shot(pg, 'uninstalled'); c.close()
 done()

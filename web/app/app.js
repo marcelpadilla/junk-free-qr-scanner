@@ -381,11 +381,10 @@ $('back').onclick = () => { show('past', false); toggle('about', false); };
 $('retry').onclick = () => location.reload(); // only a new page may ask again everywhere
 $('version').textContent = 'Version ' + VERSION;
 
-// ---- installing and closing ----
+// ---- installing and uninstalling ----
 
 let offer = null; // the question of the browser itself, where it has one
 show('install', !installed);
-show('quit', installed && PHONE); // computers have a close button in the window, phones do not
 addEventListener('beforeinstallprompt', e => { e.preventDefault(); offer = e; if ($('how').open) explainInstall(); });
 addEventListener('appinstalled', () => { show('install', false); $('how').close(); });
 
@@ -424,26 +423,17 @@ $('go').onclick = async () => {
   if ((await question.userChoice).outcome === 'accepted') show('install', false);
 };
 
-$('quit').onclick = () => {
-  hideResult(); stop(); // the camera goes off at once, whatever happens next
-  if (app && app.waiting) app.waiting.postMessage('update');
-  window.close();
-  setTimeout(() => { show('closed', true); restart(); }, 300); // still here: this phone does not allow it
-};
-$('reopen').onclick = async () => { if (await outdated()) return location.reload(); show('closed', false); restart(); };
-
 // no browser lets an app remove itself: delete everything it stored and tell the last step
 show('uninstall', installed);
 $('uninstall').onclick = () => $('remove').showModal();
 $('stay').onclick = () => $('remove').close();
 $('leave').onclick = async () => {
   $('remove').close();
-  $('farewell').textContent = 'One last step';
   $('laststep').textContent = 'Your history and settings are deleted. ' + (PHONE ? 'Touch and hold the icon of this app, then remove it.'
     : /Edg\//.test(agent) ? 'Now open edge://apps in Edge, press "Details", then "Uninstall".'
       : /Chrome/.test(agent) ? 'Now press \u22ee at the top of this window, then "Uninstall".'
         : /Macintosh/.test(agent) ? 'Now open the "Applications" folder in your home folder and drag this app to the Trash.' : 'Now remove this app from your list of apps.');
-  show('reopen', false); show('closed', true); restart(); // the camera goes off
+  show('closed', true); restart(); // the camera goes off
   try {
     Object.keys(localStorage).filter(name => name.startsWith('junk-free-qr-scanner.')).forEach(name => localStorage.removeItem(name));
     for (const name of await caches.keys()) if (name.startsWith('junk-free-qr-scanner ')) await caches.delete(name);
