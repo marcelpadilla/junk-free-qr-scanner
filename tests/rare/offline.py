@@ -2,7 +2,7 @@ from bench import *
 c,pg=ctx(args=CODES,profile='o'); pg.goto(url); check('stored on the device',wait(pg,"navigator.serviceWorker.controller&&app&&app.active")>=0)
 e=c.new_cdp_session(pg).send('Page.getInstallabilityErrors')['installabilityErrors']; e=[x for x in e if x['errorId']!='in-incognito']; check('accepted as installable',e==[],str(e))
 i=c.new_cdp_session(pg).send('Page.getAppManifest'); check('manifest without errors',i.get('errors')==[],str(i.get('errors'))); print('     app id',c.new_cdp_session(pg).send('Page.getAppId'))
-names=pg.evaluate("(async()=>{const n=(await caches.keys());return [n,(await (await caches.open(n[0])).keys()).map(r=>r.url.split('/junk-free-qr-scanner/')[1])]})()"); check('14 files stored',len(names[1])==14,str(names))
+names=pg.evaluate("(async()=>{const n=(await caches.keys());return [n,(await (await caches.open(n[0])).keys()).map(r=>r.url.split('/junk-free-qr-scanner/')[1])]})()"); check('13 files stored',len(names[1])==13,str(names))
 if not LIVE:
     site.down()
 else: c.set_offline(True)

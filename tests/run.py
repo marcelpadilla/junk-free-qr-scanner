@@ -1,5 +1,5 @@
 # Tests the web app with Chrome and Edge. Needs: pip install playwright (no extra browsers).
-#   python run.py          the essentials, before every release: about half a minute, no internet
+#   python run.py          the essentials and difficult cases, before every release: about two and a half minutes, no internet
 #   python run.py live     after a push: waits for the new version, then tries the live page (about 0.5 MB)
 #   python run.py rare     29 rare cases, about ten minutes: only after big changes to the camera or the updates
 #   python run.py plug     one of them
@@ -7,7 +7,7 @@ import sys, os, glob, time, subprocess, re, tempfile, shutil
 from concurrent.futures import ThreadPoolExecutor
 here = os.path.dirname(os.path.abspath(__file__))
 rare = sorted(os.path.basename(f)[:-3] for f in glob.glob(here + '/rare/*.py'))
-names = sys.argv[1:] or ['essentials']
+names = sys.argv[1:] or ['essentials', 'hard']
 if names == ['rare']: names = rare
 env = {**os.environ, 'PYTHONUTF8': '1', 'PYTHONDONTWRITEBYTECODE': '1', 'PYTHONPATH': here, 'CDN': 'real'}
 if names == ['live']: env['LIVE'] = 'https://marcelpadilla.com/junk-free-qr-scanner/'

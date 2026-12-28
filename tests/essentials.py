@@ -24,7 +24,7 @@ first = pg.evaluate('current().deviceId'); pg.click('#flip')
 switched = wait(pg, "stream&&current().deviceId&&current().deviceId!=='%s'&&" % first + RUN) >= 0; second = pg.evaluate('current().deviceId')
 pg.reload(); check('Switching the camera works and is remembered', switched and wait(pg, "current().deviceId==='%s'&&" % second + RUN) >= 0)
 
-pg.evaluate("remember('<img src=x onerror=alert(1)>')"); pg.click('#history'); rows = txt(pg, 'rows')
+pg.evaluate("remember('<img src=x onerror=alert(1)>')"); pg.click('#history'); rows = pg.locator('#rows').text_content()
 check('History lists the scans, strange text stays text', scan[:20] in rows and '<img' in rows and pg.locator('#rows img').count() == 0, rows)
 pg.click('#clear'); asks = pg.evaluate("document.getElementById('confirm').open"); pg.click('#keep'); kept = pg.evaluate('history500().length') >= 2; pg.click('#clear'); pg.click('#delete')
 check('Clear history asks first, then clears', asks and kept and pg.evaluate('history500().length') == 0)

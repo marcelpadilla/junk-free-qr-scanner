@@ -79,8 +79,8 @@ function pass(plane, strict) {
 
 // A code can be anywhere, near or far. Sharpening helps with blurred codes, doubling a window with tiny ones: each time another window.
 const WINDOWS = [[1, 1], [0, 0], [2, 2], [2, 0], [0, 2], [1, 0], [1, 2], [0, 1], [2, 1]];
-let turn = 0, window = 0;
-const closer = image => pass(twice(sharpen(quarter(image, ...WINDOWS[window++ % 9]), 1, 128)), false);
+let turn = 0, place = 0;
+const closer = image => pass(twice(sharpen(quarter(image, ...WINDOWS[place++ % WINDOWS.length]), 1, 128)), false);
 const STEPS = [
     image => pass(grey(image), false),
     closer,

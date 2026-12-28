@@ -1,11 +1,8 @@
 // Finds QR codes, away from the picture and the confetti so both stay smooth.
-importScripts('qr-reader-2.js');
+importScripts('qr-reader-3.js');
 postMessage({ ready: true });
-onmessage = ({ data }) => {
-  let text = null;
-  try {
-    const found = readQR({ data: new Uint8ClampedArray(data.pixels), width: data.width, height: data.height });
-    if (found) text = found.text;
-  } catch (e) { console.warn(e); }
-  postMessage({ text });
+onmessage = ({ data: { pixels, width, height } }) => {
+  let found = null;
+  try { found = readQR({ data: new Uint8ClampedArray(pixels), width, height }); } catch (e) { console.warn(e); }
+  postMessage({ text: found ? found.text : null });
 };

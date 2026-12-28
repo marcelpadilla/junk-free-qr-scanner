@@ -2,7 +2,7 @@
 import os,re,gzip,time,threading,http.server,mimetypes,hashlib,base64
 REAL=os.environ.get('CDN')=='real' # GitHub's network ignores what follows the question mark (measured 26 December 2026)
 http.server.ThreadingHTTPServer.handle_error=lambda *a:None
-TYPES={'.webmanifest':'application/manifest+json','.js':'text/javascript','.svg':'image/svg+xml','.html':'text/html; charset=utf-8','.css':'text/css','.png':'image/png'}
+TYPES={'.json':'application/json','.webmanifest':'application/manifest+json','.js':'text/javascript','.svg':'image/svg+xml','.html':'text/html; charset=utf-8','.css':'text/css','.png':'image/png'}
 class Site:
     def __init__(s,folder,port=0):
         s.folder=folder; s.log=[]; s.fail=set(); s.rate=None; s.slow={}; s.edge={}; s.stale=False; s.alter={}; s.dead=False; site=s

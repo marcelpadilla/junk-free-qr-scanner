@@ -24,8 +24,8 @@ let stream = null, cameras = [], tries = [], denied = false, starting = 0, lastF
 
 // out of sight (minimised, covered by other windows, another tab, closed) the camera is off
 const away = () => document.hidden;
-// under the history and the info page it runs on, so closing them is instant, but nothing is looked for
-const resting = () => away() || !$('past').hidden || !$('about').hidden;
+// under a found code, the history and the info page it runs on, so closing them is instant, but nothing is looked for
+const resting = () => away() || (found !== null && !extra) || !$('past').hidden || !$('about').hidden;
 let waking = false;
 const sayStart = () => say(waking ? 'Waking up the camera' : 'Starting camera');
 
@@ -191,7 +191,7 @@ document.addEventListener('pointerdown', e => { if (!e.target.closest('#menu, #c
 
 const canvas = document.createElement('canvas'), pen = canvas.getContext('2d', { willReadFrequently: true });
 const HINT = $('headline').textContent;
-let worker = null, ready = false, asked = 0, nextLook = 0, pauseUntil = 0;
+let worker = null, ready = false, asked = 0, nextLook = 0;
 
 function newWorker() {
   if (worker) worker.terminate();
@@ -199,11 +199,10 @@ function newWorker() {
   worker = new Worker('app/worker.js?v=' + VERSION);
   worker.onerror = readerMissing;
   worker.onmessage = ({ data }) => {
-    if (data.ready === false) return readerMissing();
     if (data.ready) { ready = true; $('headline').textContent = HINT; return keep(); }
     nextLook = Math.max(nextLook, 2 * now() - asked); // slow devices: rest as long as the look took
     asked = 0;
-    if (!resting() && now() >= pauseUntil) decoded(clean(data.text));
+    if (!resting()) decoded(clean(data.text));
   };
 }
 
@@ -220,8 +219,8 @@ setInterval(() => {
   if (away() || !stream || !stream.active || video.readyState < 2) return;
   if (resting()) { lastFrame = t; return; }
   if (pictures !== lastPicture) { lastPicture = pictures; lastFrame = t; }
-  if (!ready || asked || t < nextLook || t < pauseUntil) return;
-  nextLook = t + (found === null ? 100 : 300); // 10 looks a second, 3 once something was found
+  if (!ready || asked || t < nextLook) return;
+  nextLook = t + 100; // up to 10 looks a second
   const scale = Math.min(1, 1280 / Math.max(video.videoWidth, video.videoHeight));
   const width = Math.round(video.videoWidth * scale), height = Math.round(video.videoHeight * scale);
   if (canvas.width !== width || canvas.height !== height) { canvas.width = width; canvas.height = height; }
@@ -234,50 +233,57 @@ setInterval(() => {
   worker.postMessage({ pixels, width, height }, [pixels]);
 }, 50);
 
-// a code can contain anything: drop control characters and invisible marks that reverse text
-const clean = text => (text || '').replace(/(?![\r\n\t])[\p{Cc}\u200E\u200F\u202A-\u202E\u2066-\u2069]/gu, '').trim() || null;
+// a code can contain anything: drop control characters, except line breaks and the separators in product codes
+const clean = text => { text = (text || '').replace(/(?![\t\n\r\x04\x1C-\x1F])\p{Cc}/gu, '').trim(); return visible(text) ? text : null; };
+// on the screen also without separators and invisible marks that reverse text
+const visible = text => text.replace(/(?![\t\n\r])[\p{Cc}\u061C\u200E\u200F\u202A-\u202E\u2066-\u2069]/gu, '').trim();
 
 // only web links can be opened, never files, scripts or other apps
 function webLink(text) {
+  text = visible(text);
   try { const link = new URL(text); return /^https?:\/\//i.test(text) && /^https?:$/.test(link.protocol) ? link : null; } catch { return null; }
 }
 
 // ---- result card ----
 
-let found = null, shown = null, previous = null, misses = 0; // shown, previous: the last two codes
+let found = null; // stays until it is closed, so the link never changes under a finger
+const known = new Map(); // codes already shown: silent until they left the picture
+let extra = 0; // looks right after a find, to learn how easily this code is seen: difficult ones are missed in most looks
 
 function decoded(text) {
-  if (text === shown) { misses = 0; return; }
-  misses++;
-  if (found === null && misses > 10) shown = previous = null; // a dismissed code left the picture and may be scanned again
-  // with two codes in view, do not jump back and forth between them
-  if (text !== null && (text !== previous || misses > 3)) showResult(text);
+  known.forEach((code, name) => {
+    if (name === text) { code.misses = 0; if (extra) code.seen++; }
+    else if (++code.misses > (code.seen > 2 ? 15 : 45)) known.delete(name);
+  });
+  if (extra) extra--;
+  else if (text !== null && !known.has(text)) { known.set(text, { seen: 0, misses: 0 }); extra = 6; showResult(text); }
 }
 
 function setLink(element, link) { if (link) element.href = link.href; else element.removeAttribute('href'); }
 
 function showResult(text) {
   const link = webLink(text);
-  found = link ? link.href : text;
-  $('heading').textContent = link ? link.hostname : 'Text';
-  $('content').textContent = found;
+  found = text;
+  $('heading').textContent = link ? link.hostname : 'Text'; // the true address, whatever the text pretends
+  $('content').textContent = visible(text);
+  $('spoken').textContent = 'QR code found: ' + (link ? link.hostname : visible(text));
   setLink($('link'), link); setLink($('open'), link); show('open', !!link);
   markCopy($('copy'), 'Copy', false);
-  previous = shown; shown = text; misses = 0;
-  pauseUntil = now() + 3000; // enjoy the confetti first
   show('found', true); guardBack();
   if (canAutoCopy && $('autocopy').checked) copyResult(true);
   remember(text);
   celebrate();
 }
 
-function hideResult() { found = null; misses = 0; pauseUntil = nextLook = 0; show('found', false); guardBack(); }
+function hideResult() { found = null; show('found', false); $('spoken').textContent = ''; guardBack(); }
 
 async function copyText(text) { try { await navigator.clipboard.writeText(text); return true; } catch { return false; } }
 
+let owed = null; // not copied yet: browsers refuse while another window is in front
 async function copyResult(automatic) {
   const text = found, done = await copyText(text);
-  if (!done && automatic && document.hasFocus()) allowAutoCopy(false); // the browser refuses, so do not promise it
+  owed = !done && automatic && !document.hasFocus() ? text : null;
+  if (!done && automatic && !owed) allowAutoCopy(false); // the browser refuses, so do not promise it
   if (text === found && (done || !automatic)) markCopy($('copy'), done ? 'Copied' : 'Copy again', done);
 }
 
@@ -287,6 +293,7 @@ function markCopy(button, text, done) {
   button.classList.toggle('green', done);
 }
 
+addEventListener('focus', () => { if (found !== null && found === owed && $('autocopy').checked) copyResult(true); });
 $('copy').onclick = () => copyResult(false);
 $('close').onclick = hideResult;
 $('found').onclick = e => { if (!e.target.closest('#card')) hideResult(); }; // a press beside the card closes it
@@ -313,7 +320,7 @@ for (let i = 0; i < 4; i++) {
 }
 
 function celebrate() {
-  [...$('sky').children].forEach((sheet, i) => sheet.animate({ transform: ['translateY(-100%)', 'translateY(100%)'] }, 1700 + 250 * i));
+  if (!matchMedia('(prefers-reduced-motion: reduce)').matches) [...$('sky').children].forEach((sheet, i) => sheet.animate({ transform: ['translateY(-100%)', 'translateY(100%)'] }, 1700 + 250 * i));
   $('glow').animate({ opacity: [0, 1] }, 400);
   $('halo').animate({ opacity: [0, 1, 0] }, 600);
 }
@@ -330,13 +337,13 @@ function remember(text) {
 }
 
 function showHistory() {
-  const scans = history500();
+  const scans = history500(), day = new Intl.DateTimeFormat(), clock = new Intl.DateTimeFormat([], { hour: '2-digit', minute: '2-digit' });
   $('nothing').textContent = $('record').checked ? 'No codes scanned yet' : 'No history recorded';
   show('nothing', !scans.length); show('rows', scans.length); $('clear').style.visibility = scans.length ? '' : 'hidden';
   $('rows').replaceChildren(...scans.map(scan => {
     const row = document.createElement('li'), time = new Date(scan.time), link = webLink(scan.text);
-    const text = Object.assign(document.createElement('span'), { className: 'text', textContent: scan.text.replace(/\s+/g, ' ') });
-    const when = Object.assign(document.createElement('time'), { textContent: isNaN(time) ? '' : time.toLocaleDateString() + ' ' + time.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) });
+    const text = Object.assign(document.createElement('span'), { className: 'text', textContent: visible(scan.text).replace(/\s+/g, ' ') });
+    const when = Object.assign(document.createElement('time'), { textContent: isNaN(time) ? '' : day.format(time) + ' ' + clock.format(time) });
     const acts = Object.assign(document.createElement('span'), { className: 'acts' });
     if (link) { const open = $('open').cloneNode(true); open.removeAttribute('id'); open.hidden = false; open.href = link.href; acts.append(open); }
     const copy = $('copy').cloneNode(true); copy.removeAttribute('id'); markCopy(copy, 'Copy', false);

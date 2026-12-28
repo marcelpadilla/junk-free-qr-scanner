@@ -4,7 +4,7 @@
 # The app keeps a reader it already has, so a changed reader needs a new number: here, in worker.js, sw.js and the tests.
 import sys, os, re
 from playwright.sync_api import sync_playwright
-NAME = 'qr-reader-2.js'
+NAME = 'qr-reader-3.js'
 here = os.path.dirname(os.path.abspath(__file__))
 package, terser = sys.argv[1:3]
 read = lambda path: open(path, encoding='utf8').read()

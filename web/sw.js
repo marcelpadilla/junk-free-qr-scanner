@@ -1,6 +1,6 @@
 // Keeps the whole app on the device, so it opens offline. A new version is fetched in the background, as a whole or not at all,
 // and waits: the browser switches to it when the app is closed. Only "Update now" switches at once.
-const VERSION = '2026.12.27.6';
+const VERSION = '2026.12.28';
 const PREFIX = 'junk-free-qr-scanner ', NAME = PREFIX + VERSION, ANY = { ignoreSearch: true, ignoreVary: true };
 
 // For some minutes after a release the network can still send outdated files. The checksums make sure that old and new never mix.
@@ -9,10 +9,10 @@ const FILES = { // written by release.ps1
   './': '',
   'licenses.html': '',
   'privacy.html': '',
-  'app/app.css': 'sha256-KSX0asMSsyj6pJ8SvRvv7mlpGbRmH+57erUgT5ptSOo=',
-  'app/app.js': 'sha256-CLB0nI8wmQ7tkFC5K1Kea9sYzM65qaHKCWBzIwOZJAQ=',
-  'app/qr-reader-2.js': 'sha256-Wv+FTuueUDTfeX/bVbDEFGsD97qjL9dSVIwrgaRXVMg=',
-  'app/worker.js': 'sha256-CEc89s9iHoJhmeAIl5Ufdv000czoJaOMOOlQPlcrHy8=',
+  'app/app.css': 'sha256-qliUaDVcygALJ1sNXssTqDnQAJo5oKwuvONcGMAwUJM=',
+  'app/app.js': 'sha256-VhXG6iIIGjkFtd1JJQd96rZuMAkfzKf9auhQ5mr4C+g=',
+  'app/qr-reader-3.js': 'sha256-wH1GcDvJ0DGo7GG29Jxc1/4ckc6dfJnl+b4VbgTLdKo=',
+  'app/worker.js': 'sha256-HrUHzx8c1Abo4psyAbkSf473FnVfLbfr/MkBPgK7RPU=',
   'images/coffee.svg': 'sha256-PdCBkkT1avAlxFVjoUb3OEgDG42iy7v3YgCH9fRHiGs=',
   'images/logo-192.png': 'sha256-ZcZD6VMl727cuJZN6E2cziaM3Ioa2wp91aOpgy4Duh4=',
   'images/logo-512.png': 'sha256-Pv40sDTEzymBNMNuoyGP+XC0nOHLepgOjZhwI1dCFgQ=',
@@ -39,5 +39,6 @@ addEventListener('install', e => e.waitUntil(store().catch(async problem => { aw
 addEventListener('activate', e => e.waitUntil(takeOver()));
 addEventListener('message', e => { if (e.data === 'update') skipWaiting(); });
 addEventListener('fetch', e => {
-  if (e.request.method === 'GET') e.respondWith(caches.open(NAME).then(cache => cache.match(e.request, ANY)).then(hit => hit || fetch(e.request)));
+  const wanted = new URL(e.request.url).pathname.endsWith('/index.html') ? './' : e.request; // two addresses, one page
+  if (e.request.method === 'GET') e.respondWith(caches.open(NAME).then(cache => cache.match(wanted, ANY)).then(hit => hit || fetch(e.request)));
 });

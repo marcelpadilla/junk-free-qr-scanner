@@ -17,6 +17,7 @@ button:disabled { opacity: .5; cursor: default; }
 .white { background: #fff; color: #000; }
 .red { background: #b91c1c; }
 .green { background: #15803d !important; }
+#spoken { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 .icon { width: 24px; height: 24px; fill: currentColor; flex: none; }
 .line, .tick svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; flex: none; }
 .pair { display: flex; gap: 8px; margin-top: 18px; }
@@ -80,7 +81,7 @@ footer { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center
 #clear { justify-self: end; }
 #nothing { margin: auto; padding: 24px; text-align: center; }
 #rows { list-style: none; padding: 0; overflow-y: auto; overscroll-behavior: contain; scrollbar-color: #a1a1aa transparent; }
-#rows li { display: grid; grid-template-columns: 88px 1fr auto; align-items: center; gap: 4px 8px; padding: 8px 20px; border-top: 1px solid #52525b; }
+#rows li { display: grid; grid-template-columns: 88px 1fr auto; align-items: center; gap: 4px 8px; padding: 8px 20px; border-top: 1px solid #52525b; content-visibility: auto; contain-intrinsic-size: auto 57px; } /* a long history opens at once */
 #rows li:nth-child(even) { background: #27272a; }
 #rows time { font-size: 14px; color: #d4d4d8; }
 #rows .text { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; line-height: 20px; overflow-wrap: anywhere; }
